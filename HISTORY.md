@@ -1,3 +1,14 @@
+1.8.2-fork.0 / unreleased
+==========================
+
+  * Fork of etag 1.8.1 at abedmurrar/etag, with the same output
+  * Strict TypeScript in `src/`, compiled to CommonJS, with hand-written `index.d.ts`
+  * Requires Node.js 22 or newer
+  * perf: one-shot `crypto.hash()` (idea from upstream 359c06c4)
+    - 1.73x for an 11-byte string, 1.1x to 1.2x for 2 KB bodies
+  * Tests on `node:test`, plus a property test against etag 1.8.1
+  * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage, benchmark
+
 1.8.1 / 2017-09-12
 ==================
 
