@@ -1,12 +1,28 @@
 # etag
 
-[![NPM Version][npm-image]][npm-url]
-[![NPM Downloads][downloads-image]][downloads-url]
-[![Node.js Version][node-version-image]][node-version-url]
-[![Build Status][travis-image]][travis-url]
-[![Test Coverage][coveralls-image]][coveralls-url]
+[![CI][ci-image]][ci-url]
 
 Create simple HTTP ETags
+
+## This fork
+
+This is [abedmurrar/etag](https://github.com/abedmurrar/etag), a fork of
+[jshttp/etag](https://github.com/jshttp/etag) used by
+[abedmurrar/express](https://github.com/abedmurrar/express). The `1.x`
+branch gives exactly the tags etag 1.8.1 gives, for every input (a property
+test checks it against the npm package), and differs only in how it gets
+there:
+
+  * strict TypeScript in `src/`, compiled to CommonJS (never ESM-only)
+  * Node.js 22 or newer, and no dependencies
+  * one-shot `crypto.hash()` in place of `createHash().update().digest()`,
+    which is faster for small bodies (see Benchmark)
+
+Upstream's 2.0.0 is ESM-only and changes every tag (SHA-256, base-32
+sizes), so it is not on this branch. `master` mirrors upstream.
+
+It is not published to npm yet: abedmurrar/express vendors it into
+`src/etag`.
 
 This module generates HTTP ETags (as defined in RFC 7232) for use in
 HTTP responses.
@@ -20,6 +36,8 @@ This is a [Node.js](https://nodejs.org/en/) module available through the
 ```sh
 $ npm install etag
 ```
+
+(That installs upstream's package. This fork isn't on npm yet; see "This fork".)
 
 ## API
 
@@ -60,100 +78,24 @@ $ npm test
 
 ## Benchmark
 
-```bash
-$ npm run-script bench
+`npm run bench` compares this fork with etag 1.8.1 on the same inputs
+(tinybench). On Node.js 24.17.0, on a shared machine:
 
-> etag@1.8.1 bench nodejs-etag
-> node benchmark/index.js
+| Input | 1.8.1 (ops/s) | fork (ops/s) | fork / 1.8.1 |
+|---|---:|---:|---:|
+| string, 11 B | 1,154,324 | 2,001,138 | 1.73x |
+| string, 2 KB | 428,423 | 484,084 | 1.13x |
+| string, 16 KB | 85,368 | 87,730 | 1.03x |
+| string, 100 KB | 13,185 | 13,215 | 1.00x |
+| Buffer, 2 KB | 531,604 | 632,588 | 1.19x |
+| Buffer, 1 MB | 1,775 | 1,757 | 0.99x |
+| fs.Stats | 3,512,739 | 3,582,213 | 1.02x |
 
-  http_parser@2.7.0
-  node@6.11.1
-  v8@5.1.281.103
-  uv@1.11.0
-  zlib@1.2.11
-  ares@1.10.1-DEV
-  icu@58.2
-  modules@48
-  openssl@1.0.2k
-
-> node benchmark/body0-100b.js
-
-  100B body
-
-  4 tests completed.
-
-  buffer - strong x 258,647 ops/sec ±1.07% (180 runs sampled)
-  buffer - weak   x 263,812 ops/sec ±0.61% (184 runs sampled)
-  string - strong x 259,955 ops/sec ±1.19% (185 runs sampled)
-  string - weak   x 264,356 ops/sec ±1.09% (184 runs sampled)
-
-> node benchmark/body1-1kb.js
-
-  1KB body
-
-  4 tests completed.
-
-  buffer - strong x 189,018 ops/sec ±1.12% (182 runs sampled)
-  buffer - weak   x 190,586 ops/sec ±0.81% (186 runs sampled)
-  string - strong x 144,272 ops/sec ±0.96% (188 runs sampled)
-  string - weak   x 145,380 ops/sec ±1.43% (187 runs sampled)
-
-> node benchmark/body2-5kb.js
-
-  5KB body
-
-  4 tests completed.
-
-  buffer - strong x 92,435 ops/sec ±0.42% (188 runs sampled)
-  buffer - weak   x 92,373 ops/sec ±0.58% (189 runs sampled)
-  string - strong x 48,850 ops/sec ±0.56% (186 runs sampled)
-  string - weak   x 49,380 ops/sec ±0.56% (190 runs sampled)
-
-> node benchmark/body3-10kb.js
-
-  10KB body
-
-  4 tests completed.
-
-  buffer - strong x 55,989 ops/sec ±0.93% (188 runs sampled)
-  buffer - weak   x 56,148 ops/sec ±0.55% (190 runs sampled)
-  string - strong x 27,345 ops/sec ±0.43% (188 runs sampled)
-  string - weak   x 27,496 ops/sec ±0.45% (190 runs sampled)
-
-> node benchmark/body4-100kb.js
-
-  100KB body
-
-  4 tests completed.
-
-  buffer - strong x 7,083 ops/sec ±0.22% (190 runs sampled)
-  buffer - weak   x 7,115 ops/sec ±0.26% (191 runs sampled)
-  string - strong x 3,068 ops/sec ±0.34% (190 runs sampled)
-  string - weak   x 3,096 ops/sec ±0.35% (190 runs sampled)
-
-> node benchmark/stats.js
-
-  stat
-
-  4 tests completed.
-
-  real - strong x 871,642 ops/sec ±0.34% (189 runs sampled)
-  real - weak   x 867,613 ops/sec ±0.39% (190 runs sampled)
-  fake - strong x 401,051 ops/sec ±0.40% (189 runs sampled)
-  fake - weak   x 400,100 ops/sec ±0.47% (188 runs sampled)
-```
+CI runs it on every pull request and writes the table to the job summary.
 
 ## License
 
 [MIT](LICENSE)
 
-[npm-image]: https://img.shields.io/npm/v/etag.svg
-[npm-url]: https://npmjs.org/package/etag
-[node-version-image]: https://img.shields.io/node/v/etag.svg
-[node-version-url]: https://nodejs.org/en/download/
-[travis-image]: https://img.shields.io/travis/jshttp/etag/master.svg
-[travis-url]: https://travis-ci.org/jshttp/etag
-[coveralls-image]: https://img.shields.io/coveralls/jshttp/etag/master.svg
-[coveralls-url]: https://coveralls.io/r/jshttp/etag?branch=master
-[downloads-image]: https://img.shields.io/npm/dm/etag.svg
-[downloads-url]: https://npmjs.org/package/etag
+[ci-image]: https://github.com/abedmurrar/etag/actions/workflows/ci.yml/badge.svg?branch=1.x
+[ci-url]: https://github.com/abedmurrar/etag/actions/workflows/ci.yml
