@@ -35,6 +35,7 @@
         }
       },
       "suspicious": {
+        "noVar": "error",
         "noDoubleEquals": {
           "level": "error",
           "options": {

@@ -5,15 +5,15 @@
 // installed as etag-1.8.1. Ported from abedmurrar/express's
 // test/property/etag.js.
 
-var { describe, it } = require('node:test')
-var assert = require('node:assert')
-var { Buffer } = require('node:buffer')
-var fs = require('node:fs')
-var fc = require('fast-check')
-var etag = require('..')
-var reference = require('etag-1.8.1')
+const { describe, it } = require('node:test')
+const assert = require('node:assert')
+const { Buffer } = require('node:buffer')
+const fs = require('node:fs')
+const fc = require('fast-check')
+const etag = require('..')
+const reference = require('etag-1.8.1')
 
-var RUNS = Number(process.env.PROPERTY_RUNS) || 2000
+const RUNS = Number(process.env.PROPERTY_RUNS) || 2000
 
 function check(property) {
   fc.assert(property, { numRuns: RUNS, seed: Number(process.env.PROPERTY_SEED) || undefined })
@@ -32,16 +32,16 @@ function same(entity, options) {
   assert.strictEqual(outcome(etag, entity, options), outcome(reference, entity, options))
 }
 
-var strings = fc.oneof(
+const strings = fc.oneof(
   fc.string({ unit: 'binary', maxLength: 3000 }),
   fc.string({ unit: 'grapheme', maxLength: 300 }),
   // lone surrogates, which UTF-8 encodes as U+FFFD
   fc.string({ unit: fc.integer({ min: 0xd800, max: 0xdfff }).map((c) => String.fromCharCode(c)), maxLength: 20 })
 )
-var buffers = fc.uint8Array({ maxLength: 3000 }).map((a) => Buffer.from(a))
-var dates = fc.date({ noInvalidDate: false })
-var stats = fc.record({ ctime: dates, mtime: dates, ino: fc.nat(), size: fc.maxSafeNat() })
-var options = fc.oneof(
+const buffers = fc.uint8Array({ maxLength: 3000 }).map((a) => Buffer.from(a))
+const dates = fc.date({ noInvalidDate: false })
+const stats = fc.record({ ctime: dates, mtime: dates, ino: fc.nat(), size: fc.maxSafeNat() })
+const options = fc.oneof(
   fc.constant(undefined),
   fc.constant(null),
   fc.constant({}),
@@ -62,7 +62,7 @@ describe('property: the same output as etag 1.8.1', function () {
   })
 
   it('anything else: the same TypeError, or the same tag', function () {
-    var notEntity = fc.oneof(
+    const notEntity = fc.oneof(
       fc.anything(),
       fc.uint8Array({ maxLength: 10 }),
       // a stats object with one field of the wrong type
@@ -75,7 +75,7 @@ describe('property: the same output as etag 1.8.1', function () {
   })
 
   it('fixed cases: empty bodies, NUL, the 1000-character boundary, large bodies and real fs.Stats', function () {
-    var cases = [
+    const cases = [
       undefined,
       null,
       0,
@@ -102,8 +102,8 @@ describe('property: the same output as etag 1.8.1', function () {
       const fields = { ctime: new Date(0), mtime: new Date(0), ino: 1, size: 2 }
       cases.push(new Proxy(fields, { has: (target, key) => key !== hidden && key in target }))
     }
-    for (var entity of cases) {
-      for (var opts of [undefined, { weak: true }, { weak: false }]) {
+    for (const entity of cases) {
+      for (const opts of [undefined, { weak: true }, { weak: false }]) {
         same(entity, opts)
       }
     }
