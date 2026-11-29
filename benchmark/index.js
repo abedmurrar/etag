@@ -4,13 +4,13 @@
 // each, and the ratio. Run with `npm run bench`. CI writes the table to the
 // job summary.
 
-var { Buffer } = require('node:buffer')
-var fs = require('node:fs')
-var { Bench } = require('tinybench')
-var fork = require('..')
-var reference = require('etag-1.8.1')
+const { Buffer } = require('node:buffer')
+const fs = require('node:fs')
+const { Bench } = require('tinybench')
+const fork = require('..')
+const reference = require('etag-1.8.1')
 
-var inputs = {
+const inputs = {
   'string, 11 B': 'hello world',
   'string, 2 KB': 'x'.repeat(2048),
   'string, 16 KB': 'é'.repeat(8192),
@@ -21,17 +21,17 @@ var inputs = {
 }
 
 async function main() {
-  var rows = []
-  for (var [name, entity] of Object.entries(inputs)) {
+  const rows = []
+  for (const [name, entity] of Object.entries(inputs)) {
     if (fork(entity) !== reference(entity)) throw new Error('different output for ' + name)
-    var bench = new Bench({ time: Number(process.env.BENCH_TIME_MS) || 500 })
+    const bench = new Bench({ time: Number(process.env.BENCH_TIME_MS) || 500 })
     bench.add('1.8.1', () => reference(entity))
     bench.add('fork', () => fork(entity))
     await bench.run()
-    var [ref, ours] = bench.tasks.map((t) => t.result.throughput.mean)
+    const [ref, ours] = bench.tasks.map((t) => t.result.throughput.mean)
     rows.push('| ' + name + ' | ' + fmt(ref) + ' | ' + fmt(ours) + ' | ' + (ours / ref).toFixed(2) + 'x |')
   }
-  var table = ['| Input | 1.8.1 (ops/s) | fork (ops/s) | fork / 1.8.1 |', '|---|---:|---:|---:|']
+  const table = ['| Input | 1.8.1 (ops/s) | fork (ops/s) | fork / 1.8.1 |', '|---|---:|---:|---:|']
     .concat(rows)
     .join('\n')
   console.log('Node.js ' + process.version + '\n\n' + table)
