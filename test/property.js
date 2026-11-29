@@ -118,10 +118,11 @@ describe('property: what `import` sees, as etag 1.8.1', function () {
   it('the same names, and default is module.exports', function () {
     const script = [
       "import { createRequire } from 'node:module'",
+      "import { pathToFileURL } from 'node:url'",
       'const require = createRequire(import.meta.url)',
       'const [ours, theirs] = process.argv.slice(1)',
-      'const a = await import(ours)',
-      'const b = await import(theirs)',
+      'const a = await import(pathToFileURL(ours).href)',
+      'const b = await import(pathToFileURL(theirs).href)',
       'console.log(JSON.stringify({ ours: Object.keys(a), theirs: Object.keys(b), same: a.default === require(ours) }))'
     ].join('\n')
     const out = JSON.parse(
