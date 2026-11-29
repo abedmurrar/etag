@@ -5,7 +5,9 @@
   * Strict TypeScript in `src/`, compiled to CommonJS, with hand-written `index.d.ts`
   * Requires Node.js 22 or newer
   * perf: one-shot `crypto.hash()` (idea from upstream 359c06c4)
-    - 1.73x for an 11-byte string, 1.1x to 1.2x for 2 KB bodies
+    - 1.84x for an 11-byte string, 1.2x for 2 KB bodies
+  * perf: strings skip the stats and type checks (6,578 to 6,109
+    instructions per call for a 12-byte weak tag, counted with valgrind)
   * Tests on `node:test`, plus a property test against etag 1.8.1
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage, benchmark
 
