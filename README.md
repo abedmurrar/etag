@@ -46,7 +46,7 @@ $ npm install etag
 <!-- eslint-disable no-unused-vars -->
 
 ```js
-var etag = require('etag')
+const etag = require('etag')
 ```
 
 ### etag(entity, [options])
