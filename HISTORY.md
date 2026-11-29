@@ -8,6 +8,7 @@
     - 1.84x for an 11-byte string, 1.2x for 2 KB bodies
   * perf: strings skip the stats and type checks (6,578 to 6,109
     instructions per call for a 12-byte weak tag, counted with valgrind)
+  * No `var`: `const`, or `let` where reassigned (Biome's `noVar` rule)
   * Tests on `node:test`, plus a property test against etag 1.8.1
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage, benchmark
 
