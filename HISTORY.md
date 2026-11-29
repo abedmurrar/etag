@@ -3,6 +3,7 @@
 
   * Fork of etag 1.8.1 at abedmurrar/etag, with the same output
   * Strict TypeScript in `src/`, compiled to CommonJS, with hand-written `index.d.ts`
+  * `import` sees the same names as in 1.8.1 (`default` and `module.exports`, no `__esModule`)
   * Requires Node.js 22 or newer
   * perf: one-shot `crypto.hash()` (idea from upstream 359c06c4)
     - 1.84x for an 11-byte string, 1.2x for 2 KB bodies
